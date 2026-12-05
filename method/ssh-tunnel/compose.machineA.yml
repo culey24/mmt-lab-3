@@ -1,0 +1,13 @@
+name: netlab-ssh-a
+
+services:
+  app:
+    build: ../../app
+    image: netlab-app:latest
+    container_name: netlab-app
+    network_mode: host
+    environment:
+      APP_PORT: "8000"
+      REDIS_HOST: 127.0.0.1
+      REDIS_PORT: "16379"
+    restart: unless-stopped

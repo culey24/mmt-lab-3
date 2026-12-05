@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: cadvisor-A
+    static_configs:
+      - targets: ["cadvisor:8080"]
+        labels:
+          machine: A
+
+  - job_name: cadvisor-B
+    file_sd_configs:
+      - files: ["/etc/prometheus/targets/machineB.yml"]

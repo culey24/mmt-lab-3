@@ -1,0 +1,14 @@
+name: netlab-portmap-a
+
+services:
+  app:
+    build: ../../app
+    image: netlab-app:latest
+    container_name: netlab-app
+    ports:
+      - "8000:8000"
+    environment:
+      APP_PORT: "8000"
+      REDIS_HOST: ${B_IP:?set B_IP to the IP of machine B}
+      REDIS_PORT: "6379"
+    restart: unless-stopped

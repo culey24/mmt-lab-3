@@ -1,0 +1,3 @@
+monitoring/.env
+security/results*/*.pcap
+tex/

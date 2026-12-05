@@ -1,0 +1,38 @@
+services:
+  app:
+    image: netlab-app:latest
+    environment:
+      APP_PORT: "8000"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    ports:
+      - target: 8000
+        published: 8000
+        protocol: tcp
+        mode: host
+    networks: [netlab-overlay]
+    deploy:
+      replicas: 1
+      placement:
+        constraints: ["node.labels.netlab.role == a"]
+
+  redis:
+    image: redis:7-alpine
+    networks: [netlab-overlay]
+    deploy:
+      replicas: 1
+      placement:
+        constraints: ["node.labels.netlab.role == b"]
+
+  iperf:
+    image: networkstatic/iperf3:latest
+    command: ["-s"]
+    networks: [netlab-overlay]
+    deploy:
+      replicas: 1
+      placement:
+        constraints: ["node.labels.netlab.role == b"]
+
+networks:
+  netlab-overlay:
+    external: true
