@@ -1,0 +1,78 @@
+Method: ssh-tunnel
+Time: 2026-12-05T17:55:26+07:00
+N=200  DUR=10s  UDP_BW=50M  B_IP=10.10.0.2
+
+=== 1. Ping: UNDERLAY to host B (ICMP does not go through SSH) ===
+PING 10.10.0.2 (10.10.0.2) 56(84) bytes of data.
+64 bytes from 10.10.0.2: icmp_seq=1 ttl=64 time=0.589 ms
+64 bytes from 10.10.0.2: icmp_seq=2 ttl=64 time=0.668 ms
+64 bytes from 10.10.0.2: icmp_seq=3 ttl=64 time=0.690 ms
+64 bytes from 10.10.0.2: icmp_seq=4 ttl=64 time=0.711 ms
+64 bytes from 10.10.0.2: icmp_seq=5 ttl=64 time=0.566 ms
+64 bytes from 10.10.0.2: icmp_seq=6 ttl=64 time=0.633 ms
+64 bytes from 10.10.0.2: icmp_seq=7 ttl=64 time=0.772 ms
+64 bytes from 10.10.0.2: icmp_seq=8 ttl=64 time=0.630 ms
+64 bytes from 10.10.0.2: icmp_seq=9 ttl=64 time=0.686 ms
+64 bytes from 10.10.0.2: icmp_seq=10 ttl=64 time=0.912 ms
+64 bytes from 10.10.0.2: icmp_seq=11 ttl=64 time=0.780 ms
+64 bytes from 10.10.0.2: icmp_seq=12 ttl=64 time=0.567 ms
+64 bytes from 10.10.0.2: icmp_seq=13 ttl=64 time=0.567 ms
+64 bytes from 10.10.0.2: icmp_seq=14 ttl=64 time=0.716 ms
+64 bytes from 10.10.0.2: icmp_seq=15 ttl=64 time=0.725 ms
+64 bytes from 10.10.0.2: icmp_seq=16 ttl=64 time=0.548 ms
+64 bytes from 10.10.0.2: icmp_seq=17 ttl=64 time=0.612 ms
+64 bytes from 10.10.0.2: icmp_seq=18 ttl=64 time=0.610 ms
+64 bytes from 10.10.0.2: icmp_seq=19 ttl=64 time=0.599 ms
+64 bytes from 10.10.0.2: icmp_seq=20 ttl=64 time=0.646 ms
+
+--- 10.10.0.2 ping statistics ---
+20 packets transmitted, 20 received, 0% packet loss, time 3937ms
+rtt min/avg/max/mdev = 0.548/0.661/0.912/0.088 ms
+
+=== 2. HTTP latency (200 requests per endpoint, only 200 responses counted) ===
+/ping (app only): avg=1.187 ms p95=1.666 ms max=2.701 ms
+/redis-ping (app to Redis round trip): avg=1.775 ms p95=1.985 ms max=12.784 ms
+
+=== 3. Stability: 200 requests to /counter, app resources under load ===
+total=200 failed=0.00% avg=2.961 ms p95=3.731 ms max=6.156 ms
+HTTP status codes (count, code; 000 = no connection):
+    200 200
+App container under load: CPU=2.85% RAM=68.99MiB
+
+=== 4. TCP throughput (iperf3 to 127.0.0.1:15201) and resource cost ===
+Machine A CPU while idle (5s): 0.0%
+Connecting to host 127.0.0.1, port 15201
+[  5] local 127.0.0.1 port 37882 connected to 127.0.0.1 port 15201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec  15.9 MBytes   133 Mbits/sec    2    639 KBytes       
+[  5]   1.00-2.00   sec  11.5 MBytes  96.5 Mbits/sec    3    639 KBytes       
+[  5]   2.00-3.00   sec  14.4 MBytes   121 Mbits/sec    4   1023 KBytes       
+[  5]   3.00-4.00   sec  8.88 MBytes  74.4 Mbits/sec    1   1023 KBytes       
+[  5]   4.00-5.00   sec  12.0 MBytes   101 Mbits/sec    2   1023 KBytes       
+[  5]   5.00-6.00   sec  9.12 MBytes  76.5 Mbits/sec    3    767 KBytes       
+[  5]   6.00-7.00   sec  11.1 MBytes  93.3 Mbits/sec    3   1023 KBytes       
+[  5]   7.00-8.00   sec  10.9 MBytes  91.2 Mbits/sec    8   1023 KBytes       
+[  5]   8.00-9.00   sec  12.2 MBytes   103 Mbits/sec    4    895 KBytes       
+[  5]   9.00-10.00  sec  10.5 MBytes  88.1 Mbits/sec    0   1023 KBytes       
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-10.00  sec   116 MBytes  97.7 Mbits/sec   30            sender
+[  5]   0.00-10.05  sec   112 MBytes  93.7 Mbits/sec                  receiver
+
+iperf Done.
+Host-wide TCP retransmits on A during the test (includes SSH): 116
+Throughput (receiver): 93.7 Mbit/s, retransmits: 116
+Machine A CPU during iperf3: 0.6% (idle: 0.0%)
+docker stats during iperf3:
+netlab-app  CPU=0.04%  RAM=67.27MiB / 1.904GiB
+netlab-bench-iperf  CPU=0.56%  RAM=5.82MiB / 1.904GiB
+ssh process (PID 26122): CPU=3.7% of one core, RSS=4848 kB
+
+=== 5. UDP packet loss (iperf3 -u, 50M) ===
+N/A: ssh -L forwards TCP only. See underlay ping, failed requests and retransmits.
+Host-wide TCP retransmits on A since section 3: 116
+UDP loss: N/A %, jitter: N/A ms
+
+=== Done ===
+Details: /root/mmt-lab-3/benchmark/results/ssh-tunnel.txt
+Summary: /root/mmt-lab-3/benchmark/results/summary.csv

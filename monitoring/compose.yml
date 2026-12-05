@@ -24,7 +24,7 @@ services:
       - ./prometheus:/etc/prometheus:ro,z
       - prometheus-data:/prometheus
     ports:
-      - "9090:9090"
+      - "9091:9090"
     depends_on:
       - cadvisor
     restart: unless-stopped

@@ -132,7 +132,7 @@ To collect metrics from B, replace the contents of `monitoring/prometheus/target
 ```
 
 - Grafana: `http://<A_IP>:3000`, dashboard "Netlab - Containers"
-- Prometheus targets: `http://<A_IP>:9090/targets`
+- Prometheus targets: `http://<A_IP>:9091/targets` (9090 is taken by Cockpit on Fedora Server)
 - cAdvisor: port 8080
 
 With the SSH tunnel the app uses host networking, so its network graphs may be empty or show host-wide traffic.

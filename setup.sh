@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TCP_PORTS=(8000 6379 5201 2377 7946 8080 9090 3000)
+TCP_PORTS=(8000 6379 5201 2377 7946 8080 9090 9091 3000)
 UDP_PORTS=(5201 7946 4789)
 REPO_URL=https://download.docker.com/linux/fedora/docker-ce.repo
 REPO_FILE=/etc/yum.repos.d/docker-ce.repo
@@ -35,7 +35,8 @@ log "Installing packages"
 
 if systemctl is-active --quiet firewalld; then
     log "Opening firewalld ports"
-    args=(--add-protocol=esp)
+    "${SUDO[@]}" firewall-cmd --permanent --add-protocol=esp
+    args=()
     for p in "${TCP_PORTS[@]}"; do args+=("--add-port=$p/tcp"); done
     for p in "${UDP_PORTS[@]}"; do args+=("--add-port=$p/udp"); done
     "${SUDO[@]}" firewall-cmd --permanent "${args[@]}"

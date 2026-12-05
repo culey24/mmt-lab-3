@@ -1,0 +1,5 @@
+timestamp,method,ping_avg_ms,ping_target,redis_ping_avg_ms,redis_ping_p95_ms,http_ping_avg_ms,tcp_mbps,tcp_retrans,udp_loss_pct,udp_jitter_ms,requests,fail_pct,req_avg_ms,req_p95_ms,req_max_ms,app_cpu_pct,app_mem,host_cpu_idle_pct,host_cpu_iperf_pct,ssh_cpu_pct,ssh_rss_kb
+2026-12-05T17:35:17+07:00,portmap,0.729,host B 10.10.0.2 (not through the published port),1.078,1.383,1.227,130,195,0.023,0.014,200,0.00,2.218,2.655,2.972,3.09,68.91MiB,0.0,0.5,N/A,N/A
+2026-12-05T17:50:33+07:00,overlay,0.726,tasks.redis over overlay,1.209,1.571,1.162,149,188,0.0019,0.029,200,0.00,2.452,2.926,21.500,3.18,72.27MiB,0.1,0.5,N/A,N/A
+2026-12-05T17:54:21+07:00,overlay,0.972,tasks.redis over overlay,1.218,1.431,1.101,116,81,0.12,0.013,200,0.00,2.531,3.180,11.208,3.00,68.75MiB,0.1,1.4,N/A,N/A
+2026-12-05T17:56:26+07:00,ssh-tunnel,0.661,UNDERLAY to host B (ICMP does not go through SSH),1.775,1.985,1.187,93.7,116,N/A,N/A,200,0.00,2.961,3.731,6.156,2.85,68.99MiB,0.0,0.6,3.7,4848

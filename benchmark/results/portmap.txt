@@ -1,0 +1,93 @@
+Method: portmap
+Time: 2026-12-05T17:34:07+07:00
+N=200  DUR=10s  UDP_BW=50M  B_IP=10.10.0.2
+
+=== 1. Ping: host B 10.10.0.2 (not through the published port) ===
+PING 10.10.0.2 (10.10.0.2) 56(84) bytes of data.
+64 bytes from 10.10.0.2: icmp_seq=1 ttl=63 time=0.564 ms
+64 bytes from 10.10.0.2: icmp_seq=2 ttl=63 time=0.761 ms
+64 bytes from 10.10.0.2: icmp_seq=3 ttl=63 time=0.627 ms
+64 bytes from 10.10.0.2: icmp_seq=4 ttl=63 time=0.762 ms
+64 bytes from 10.10.0.2: icmp_seq=5 ttl=63 time=0.717 ms
+64 bytes from 10.10.0.2: icmp_seq=6 ttl=63 time=0.754 ms
+64 bytes from 10.10.0.2: icmp_seq=7 ttl=63 time=0.908 ms
+64 bytes from 10.10.0.2: icmp_seq=8 ttl=63 time=0.761 ms
+64 bytes from 10.10.0.2: icmp_seq=9 ttl=63 time=0.683 ms
+64 bytes from 10.10.0.2: icmp_seq=10 ttl=63 time=0.599 ms
+64 bytes from 10.10.0.2: icmp_seq=11 ttl=63 time=0.728 ms
+64 bytes from 10.10.0.2: icmp_seq=12 ttl=63 time=0.769 ms
+64 bytes from 10.10.0.2: icmp_seq=13 ttl=63 time=0.720 ms
+64 bytes from 10.10.0.2: icmp_seq=14 ttl=63 time=0.702 ms
+64 bytes from 10.10.0.2: icmp_seq=15 ttl=63 time=0.634 ms
+64 bytes from 10.10.0.2: icmp_seq=16 ttl=63 time=0.976 ms
+64 bytes from 10.10.0.2: icmp_seq=17 ttl=63 time=0.670 ms
+64 bytes from 10.10.0.2: icmp_seq=18 ttl=63 time=0.868 ms
+64 bytes from 10.10.0.2: icmp_seq=19 ttl=63 time=0.742 ms
+64 bytes from 10.10.0.2: icmp_seq=20 ttl=63 time=0.636 ms
+
+--- 10.10.0.2 ping statistics ---
+20 packets transmitted, 20 received, 0% packet loss, time 3930ms
+rtt min/avg/max/mdev = 0.564/0.729/0.976/0.099 ms
+
+=== 2. HTTP latency (200 requests per endpoint, only 200 responses counted) ===
+/ping (app only): avg=1.227 ms p95=1.767 ms max=5.030 ms
+/redis-ping (app to Redis round trip): avg=1.078 ms p95=1.383 ms max=3.968 ms
+
+=== 3. Stability: 200 requests to /counter, app resources under load ===
+total=200 failed=0.00% avg=2.218 ms p95=2.655 ms max=2.972 ms
+HTTP status codes (count, code; 000 = no connection):
+    200 200
+App container under load: CPU=3.09% RAM=68.91MiB
+
+=== 4. TCP throughput (iperf3 to 10.10.0.2:5201) and resource cost ===
+Machine A CPU while idle (5s): 0.0%
+Connecting to host 10.10.0.2, port 5201
+[  5] local 172.18.0.2 port 49620 connected to 10.10.0.2 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec  16.2 MBytes   136 Mbits/sec   45    188 KBytes       
+[  5]   1.00-2.00   sec  14.4 MBytes   121 Mbits/sec    0    240 KBytes       
+[  5]   2.00-3.00   sec  15.4 MBytes   129 Mbits/sec    0    284 KBytes       
+[  5]   3.00-4.00   sec  14.8 MBytes   124 Mbits/sec    0    322 KBytes       
+[  5]   4.00-5.00   sec  14.5 MBytes   122 Mbits/sec   58    127 KBytes       
+[  5]   5.00-6.00   sec  15.2 MBytes   128 Mbits/sec   53   96.2 KBytes       
+[  5]   6.00-7.00   sec  14.5 MBytes   122 Mbits/sec    0    180 KBytes       
+[  5]   7.00-8.00   sec  17.9 MBytes   150 Mbits/sec   15    154 KBytes       
+[  5]   8.00-9.00   sec  15.6 MBytes   131 Mbits/sec    5    151 KBytes       
+[  5]   9.00-10.00  sec  17.4 MBytes   146 Mbits/sec   19    120 KBytes       
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-10.00  sec   156 MBytes   131 Mbits/sec  195            sender
+[  5]   0.00-10.01  sec   154 MBytes   130 Mbits/sec                  receiver
+
+iperf Done.
+Throughput (receiver): 130 Mbit/s, retransmits: 195
+Machine A CPU during iperf3: 0.5% (idle: 0.0%)
+docker stats during iperf3:
+netlab-app  CPU=0.05%  RAM=67.09MiB / 1.904GiB
+netlab-bench-iperf  CPU=0.74%  RAM=3.906MiB / 1.904GiB
+
+=== 5. UDP packet loss (iperf3 -u, 50M) ===
+Connecting to host 10.10.0.2, port 5201
+[  5] local 172.18.0.2 port 48203 connected to 10.10.0.2 port 5201
+[ ID] Interval           Transfer     Bitrate         Total Datagrams
+[  5]   0.00-1.00   sec  5.96 MBytes  50.0 Mbits/sec  5210  
+[  5]   1.00-2.00   sec  5.96 MBytes  50.0 Mbits/sec  5212  
+[  5]   2.00-3.00   sec  5.96 MBytes  50.0 Mbits/sec  5209  
+[  5]   3.00-4.00   sec  5.96 MBytes  50.0 Mbits/sec  5208  
+[  5]   4.00-5.00   sec  5.96 MBytes  50.0 Mbits/sec  5208  
+[  5]   5.00-6.00   sec  5.96 MBytes  50.0 Mbits/sec  5209  
+[  5]   6.00-7.00   sec  5.96 MBytes  50.0 Mbits/sec  5208  
+[  5]   7.00-8.00   sec  5.96 MBytes  50.0 Mbits/sec  5208  
+[  5]   8.00-9.00   sec  5.96 MBytes  50.0 Mbits/sec  5209  
+[  5]   9.00-10.00  sec  5.96 MBytes  50.0 Mbits/sec  5208  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Jitter    Lost/Total Datagrams
+[  5]   0.00-10.00  sec  59.6 MBytes  50.0 Mbits/sec  0.000 ms  0/52089 (0%)  sender
+[  5]   0.00-10.01  sec  59.6 MBytes  50.0 Mbits/sec  0.014 ms  12/52089 (0.023%)  receiver
+
+iperf Done.
+UDP loss: 0.023 %, jitter: 0.014 ms
+
+=== Done ===
+Details: /root/mmt-lab-3/benchmark/results/portmap.txt
+Summary: /root/mmt-lab-3/benchmark/results/summary.csv
